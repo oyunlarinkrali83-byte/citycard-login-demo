@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CityCard — Giriş (staging)</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --navy:#0b1f3a; --blue:#1464c0;
+    --cyan:#2ec7e8; --text:#12233d; --muted:#6b7c93; --err:#d93025; --ok:#1a8f5a;
+  }
+  *{box-sizing:border-box} html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  .app{max-width:430px;margin:0 auto;min-height:100%;position:relative;overflow:hidden}
+  .hero{background:linear-gradient(150deg,var(--navy),#123b6b 55%,var(--blue));color:#fff;padding:32px 26px 60px;position:relative}
+  .hero:after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(46,199,232,.55),transparent 68%)}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px rgba(46,199,232,.18)}
+  .hero p{margin:14px 0 0;font-size:14px;opacity:.85;max-width:280px;line-height:1.5}
+  .sheet{background:var(--card);margin:-38px 16px 20px;border-radius:22px;padding:26px 22px 22px;box-shadow:0 12px 40px rgba(11,31,58,.13);position:relative;z-index:2}
+  h1{font-size:20px;margin:0 0 6px} .sub{font-size:13px;color:var(--muted);margin:0 0 20px;line-height:1.5}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:600}
+  .phone{display:flex;align-items:center;border:1.5px solid #dce4ef;border-radius:14px;padding:0 14px;height:56px;gap:10px}
+  .phone:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,100,192,.1)}
+  .cc{font-size:15px;font-weight:700;white-space:nowrap}
+  .phone input{flex:1;border:0;outline:0;font-size:18px;min-width:0;color:var(--text)}
+  .btn{width:100%;height:54px;border:0;border-radius:14px;margin-top:18px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),#0e4f9c);cursor:pointer;box-shadow:0 8px 20px rgba(20,100,192,.28)}
+  .btn:active{transform:translateY(1px)} .btn.ghost{background:transparent;color:var(--blue);box-shadow:none;border:1.5px solid #dce4ef;margin-top:11px;font-weight:600}
+  .btn:disabled{opacity:.55;cursor:default}
+  .err{color:var(--err);font-size:13px;margin-top:11px;min-height:18px;text-align:center}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:13px;line-height:1.45}
+  .hidden{display:none!important}
+  .sent{font-size:14px;color:var(--muted);margin-bottom:14px} .sent b{color:var(--text)}
+  .sms{background:#fff;border:1px solid #e3e9f2;border-radius:16px;padding:12px 14px;margin-bottom:16px;box-shadow:0 6px 18px rgba(11,31,58,.08);position:relative;overflow:hidden;animation:pop .35s ease}
+  .sms:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cyan)}
+  .sms-top{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .sms-ic{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+  .sms-name{font-size:13px;font-weight:700} .sms-time{font-size:11px;color:var(--muted);margin-left:auto}
+  .sms-body{font-size:14px;line-height:1.5}
+  @keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .codes{display:flex;gap:8px;justify-content:center;margin:6px 0}
+  .codes input{width:44px;height:54px;text-align:center;font-size:22px;font-weight:700;border:1.5px solid #dce4ef;border-radius:12px;outline:0;color:var(--text)}
+  .codes input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,100,192,.1)}
+  .log{background:#0e1726;color:#b9d4f2;border-radius:12px;padding:12px;margin-top:16px;font:11.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  .log .k{color:#7fd1ff}.log .v{color:#a6f0c6}.log .m{color:#ffd27f}.log .e{color:#ff9a8a}
+  .ok-ic{width:64px;height:64px;border-radius:50%;background:#e7f7ef;color:var(--ok);display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
+  .center{text-align:center}
+  .token{font:11px ui-monospace,monospace;background:#f0f4fa;border-radius:10px;padding:10px;margin-top:8px;word-break:break-all;color:#345}
+  .note{margin:0 16px 18px;font-size:11.5px;line-height:1.45;color:#5b6b80;background:#e9eef6;border-radius:12px;padding:11px 13px;position:relative;z-index:2}
+  code{background:#e9eef6;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="brand"><span class="dot"></span> CityCard</div>
+    <p>Telefon nömrəsi ilə davam et — təsdiq kodu göndəriləcək.</p>
+  </div>
+
+  <div class="sheet" id="s1">
+    <h1>Nömrənizi daxil edin</h1>
+    <p class="sub">Daxil etdiyiniz nömrəyə təsdiq kodu göndəriləcək.</p>
+    <label for="phone">Telefon nömrəsi</label>
+    <div class="phone"><span class="cc">🇦🇿 +994</span><input id="phone" inputmode="tel" value="70 856 15 35" maxlength="12"></div>
+    <div class="err" id="e1"></div>
+    <button class="btn" id="sendBtn">Kod göndər</button>
+    <div class="hint">BASE: <code>https://dev.citycard.az</code><br>Real SMS staging server tərəfindən göndərilir.</div>
+  </div>
+
+  <div class="sheet hidden" id="s2">
+    <h1>Kodu daxil edin</h1>
+    <p class="sent">Kod göndərildi: <b id="sentTo"></b></p>
+    <div class="sms">
+      <div class="sms-top"><div class="sms-ic">C</div><div class="sms-name">CityCard</div><div class="sms-time" id="smsTime">indi</div></div>
+      <div class="sms-body" id="smsBody">Təsdiq kodunuz telefonunuza göndərildi.</div>
+    </div>
+    <label>Kod</label>
+    <div class="codes" id="codes">
+      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+    </div>
+    <div class="err" id="e2"></div>
+    <button class="btn" id="verifyBtn">Təsdiq et</button>
+    <button class="btn ghost" id="resendBtn">Kodu yenidən göndər</button>
+    <div class="log" id="log2"></div>
+  </div>
+
+  <div class="sheet hidden center" id="s3">
+    <div class="ok-ic">✓</div>
+    <h1>Giriş uğurlu</h1>
+    <p class="sub" id="okMsg">AuthState.otpVerified</p>
+    <div class="token" id="tok"></div>
+    <button class="btn ghost" id="againBtn">Yenidən başla</button>
+  </div>
+
+  <div class="note">Bu səhifə sizin staging API-nizə birbaşa sorğu atır. Test nömrəsi üçün nəzərdə tutulub; başqa nömrələrə SMS göndərmək üçün dəyişdirin.</div>
+</div>
+
+<script>
+const BASE = 'https://dev.citycard.az';
+const ALLOWED = '708561535'; // test nömrəsi: 070 856 15 35
+const $ = id => document.getElementById(id);
+const inputs = [...document.querySelectorAll('#codes input')];
+let phoneFull = '';
+
+function fmt(v){
+  const d = v.replace(/\D/g,'').replace(/^0/,'').slice(0,9);
+  if(d.length<=2) return d;
+  if(d.length<=5) return d.slice(0,2)+' '+d.slice(2);
+  if(d.length<=7) return d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5);
+  return d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5,7)+' '+d.slice(7);
+}
+$('phone').addEventListener('input', e => { e.target.value = fmt(e.target.value); });
+function normalize(){ return '+994' + $('phone').value.replace(/\D/g,'').replace(/^0/,'').slice(0,9); }
+function show(s){ ['s1','s2','s3'].forEach(x=>$(x).classList.add('hidden')); $(s).classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+function log(req,res,err){
+  $('log2').innerHTML =
+    '<span class="m">'+req.method+'</span> '+req.url+'\n'+
+    '<span class="k">body</span>  <span class="v">'+JSON.stringify(req.body)+'</span>\n'+
+    (err ? '<span class="e">ERROR '+err+'</span>' : '<span class="k">resp</span>  <span class="v">'+JSON.stringify(res)+'</span>');
+}
+async function post(path, body){
+  const r = await fetch(BASE+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),credentials:'include'});
+  let j; try{ j=await r.json(); }catch(e){ j={raw:await r.text()}; }
+  return {ok:r.ok, status:r.status, data:j};
+}
+
+$('sendBtn').onclick = async () => {
+  const local = $('phone').value.replace(/\D/g,'').replace(/^0/,'').slice(0,9);
+  if(local.length!==9){ $('e1').textContent='Telefon nömrəsi düzgün formatda deyil.'; return; }
+  if(local!==ALLOWED){ $('e1').textContent='Bu demo yalnız test nömrəsi üçün open: 070 856 15 35'; return; }
+  $('e1').textContent=''; $('sendBtn').disabled=true; $('sendBtn').textContent='Göndərilir...';
+  phoneFull = '+994'+local;
+  try{
+    const r = await post('/auth/api/v1/login',{phoneNumber:phoneFull});
+    log({method:'POST',url:BASE+'/auth/api/v1/login',body:{phoneNumber:phoneFull}},r.data, r.ok?null:('HTTP '+r.status));
+    if(!r.ok){ $('e1').textContent = r.data.message || 'Server xətası'; return; }
+    $('sentTo').textContent = '+994 '+fmt(local);
+    $('smsBody').innerHTML = (r.data.message||'Kod göndərildi') + '<br><b>userName:</b> '+r.data.userName+' · <b>expireTime:</b> '+(r.data.expireTime||180)+' sn';
+    inputs.forEach(i=>i.value=''); show('s2'); setTimeout(()=>inputs[0].focus(),250);
+  }catch(e){ $('e1').textContent='CORS və ya şəbəkə xətası: '+e.message; }
+  finally{ $('sendBtn').disabled=false; $('sendBtn').textContent='Kod göndər'; }
+};
+
+inputs.forEach((inp,idx)=>{
+  inp.addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,1); if(e.target.value&&idx<5)inputs[idx+1].focus(); $('e2').textContent=''; });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!inp.value&&idx>0)inputs[idx-1].focus(); });
+});
+
+$('resendBtn').onclick = () => $('sendBtn').click();
+
+$('verifyBtn').onclick = async () => {
+  const otp = inputs.map(i=>i.value).join('');
+  if(otp.length<6){ $('e2').textContent='Kodu daxil edin'; return; }
+  $('verifyBtn').disabled=true; $('verifyBtn').textContent='Yoxlanılır...';
+  try{
+    const r = await post('/auth/api/v1/verify-otp',{phoneNumber:phoneFull,otp});
+    log({method:'POST',url:BASE+'/auth/api/v1/verify-otp',body:{phoneNumber:phoneFull,otp}},r.data,r.ok?null:('HTTP '+r.status));
+    if(!r.ok){ $('e2').textContent = r.data.message || r.data.error || 'Səhv kod'; return; }
+    $('e2').textContent='';
+    $('okMsg').textContent='AuthState.otpVerified(otp: '+otp+')';
+    $('tok').textContent=JSON.stringify(r.data);
+    show('s3');
+  }catch(e){ $('e2').textContent='CORS və ya şəbəkə xətası: '+e.message; }
+  finally{ $('verifyBtn').disabled=false; $('verifyBtn').textContent='Təsdiq et'; }
+};
+
+$('againBtn').onclick=()=>{ inputs.forEach(i=>i.value=''); show('s1'); };
+</script>
+</body>
+</html>
