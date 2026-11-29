@@ -64,7 +64,7 @@
     <div class="phone"><span class="cc">🇦🇿 +994</span><input id="phone" inputmode="tel" value="70 856 15 35" maxlength="12"></div>
     <div class="err" id="e1"></div>
     <button class="btn" id="sendBtn">Kod göndər</button>
-    <div class="hint">BASE: <code>https://dev.citycard.az</code><br>Real SMS staging server tərəfindən göndərilir.</div>
+    <div class="hint">BASE: <code>https://dev.citycard.az</code> (CORS proxy üzərindən)<br>Real SMS staging server tərəfindən göndərilir.</div>
   </div>
 
   <div class="sheet hidden" id="s2">
@@ -97,7 +97,7 @@
 </div>
 
 <script>
-const BASE = 'https://dev.citycard.az';
+const BASE = 'https://unless-gabriel-flexible-society.trycloudflare.com';
 const ALLOWED = '708561535'; // test nömrəsi: 070 856 15 35
 const $ = id => document.getElementById(id);
 const inputs = [...document.querySelectorAll('#codes input')];
@@ -120,7 +120,7 @@ function log(req,res,err){
     (err ? '<span class="e">ERROR '+err+'</span>' : '<span class="k">resp</span>  <span class="v">'+JSON.stringify(res)+'</span>');
 }
 async function post(path, body){
-  const r = await fetch(BASE+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),credentials:'include'});
+  const r = await fetch(BASE+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
   let j; try{ j=await r.json(); }catch(e){ j={raw:await r.text()}; }
   return {ok:r.ok, status:r.status, data:j};
 }
@@ -132,8 +132,8 @@ $('sendBtn').onclick = async () => {
   $('e1').textContent=''; $('sendBtn').disabled=true; $('sendBtn').textContent='Göndərilir...';
   phoneFull = '+994'+local;
   try{
-    const r = await post('/auth/api/v1/login',{phoneNumber:phoneFull});
-    log({method:'POST',url:BASE+'/auth/api/v1/login',body:{phoneNumber:phoneFull}},r.data, r.ok?null:('HTTP '+r.status));
+    const r = await post('/login',{phoneNumber:phoneFull});
+    log({method:'POST',url:'https://dev.citycard.az/auth/api/v1/login',body:{phoneNumber:phoneFull}},r.data, r.ok?null:('HTTP '+r.status));
     if(!r.ok){ $('e1').textContent = r.data.message || 'Server xətası'; return; }
     $('sentTo').textContent = '+994 '+fmt(local);
     $('smsBody').innerHTML = (r.data.message||'Kod göndərildi') + '<br><b>userName:</b> '+r.data.userName+' · <b>expireTime:</b> '+(r.data.expireTime||180)+' sn';
@@ -154,8 +154,8 @@ $('verifyBtn').onclick = async () => {
   if(otp.length<6){ $('e2').textContent='Kodu daxil edin'; return; }
   $('verifyBtn').disabled=true; $('verifyBtn').textContent='Yoxlanılır...';
   try{
-    const r = await post('/auth/api/v1/verify-otp',{phoneNumber:phoneFull,otp});
-    log({method:'POST',url:BASE+'/auth/api/v1/verify-otp',body:{phoneNumber:phoneFull,otp}},r.data,r.ok?null:('HTTP '+r.status));
+    const r = await post('/verify',{phoneNumber:phoneFull,otp});
+    log({method:'POST',url:'https://dev.citycard.az/auth/api/v1/verify-otp',body:{phoneNumber:phoneFull,otp}},r.data,r.ok?null:('HTTP '+r.status));
     if(!r.ok){ $('e2').textContent = r.data.message || r.data.error || 'Səhv kod'; return; }
     $('e2').textContent='';
     $('okMsg').textContent='AuthState.otpVerified(otp: '+otp+')';
